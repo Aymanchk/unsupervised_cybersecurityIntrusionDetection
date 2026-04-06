@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-Means Intrusion Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#05080f;--card:#0c1220;--card2:#111a2e;--border:#1a2744;--cyan:#22d3ee;--red:#f43f5e;--green:#34d399;--text:#cbd5e1;--dim:#475569;--white:#f1f5f9}
+  body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh}
+  .wrap{max-width:1140px;margin:0 auto;padding:32px 20px 60px}
+
+  .header{display:flex;align-items:center;gap:16px;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .header h1{font-size:20px;font-weight:800;color:var(--white)}
+  .header p{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);margin-top:2px}
+  .header p b{color:var(--cyan);font-weight:600}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  @media(max-width:600px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .m{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .m-v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--white)}
+  .m-v.cy{color:var(--cyan)}
+  .m-l{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-top:2px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:800px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .card-h{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+
+  .ff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f{display:flex;flex-direction:column;gap:3px}
+  .f.w{grid-column:1/-1}
+  .f label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+  .f .hint{font-size:10px;color:var(--dim);font-style:italic;margin-top:1px}
+  .f input,.f select{background:var(--bg);border:1px solid var(--border);color:var(--white);padding:9px 12px;border-radius:7px;font-family:'IBM Plex Mono',monospace;font-size:13px;outline:none;transition:border-color .2s}
+  .f input:focus,.f select:focus{border-color:var(--cyan)}
+  .f select{cursor:pointer}
+  .f select option{background:var(--card)}
+
+  .btn{grid-column:1/-1;margin-top:6px;padding:12px;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:#000;background:var(--cyan);transition:opacity .2s}
+  .btn:hover{opacity:.85}
+
+  .res{margin-top:14px;padding:16px;border-radius:9px;text-align:center;display:none}
+  .res.show{display:block}
+  .res.ok{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25)}
+  .res.bad{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25)}
+  .res .rt{font-size:16px;font-weight:700}
+  .res .rs{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);margin-top:2px}
+
+  .chart-img{width:100%;border-radius:8px;display:block}
+
+  .cl-bars{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .cl-row{display:flex;flex-direction:column;gap:4px}
+  .cl-label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .cl-label span:first-child{color:var(--dim)}
+  .cl-label span:last-child{color:var(--white);font-weight:600}
+  .cl-bar{height:24px;border-radius:6px;background:var(--bg);overflow:hidden}
+  .cl-fill{height:100%;border-radius:6px;transition:width .3s}
+  .cl-fill.c0{background:var(--red)}
+  .cl-fill.c1{background:var(--green)}
+  .cl-total{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+
+  .tw{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .tbl th{background:var(--card2);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--border);white-space:nowrap}
+  .tbl td{padding:9px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .tbl tr:last-child td{border-bottom:none}
+  .bok,.bbad{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600}
+  .bok{background:rgba(52,211,153,.12);color:var(--green)}
+  .bbad{background:rgba(244,63,94,.12);color:var(--red)}
+  .empty{text-align:center;padding:32px;color:var(--dim);font-size:13px;font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <h1>K-Means Intrusion Detector</h1>
+      <p>Trained on <b>9,537</b> sessions · <b>K = 2</b> · Unsupervised</p>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="m"><div class="m-v">9,537</div><div class="m-l">Sessions</div></div>
+    <div class="m"><div class="m-v">2</div><div class="m-l">Clusters</div></div>
+    <div class="m"><div class="m-v">9</div><div class="m-l">Features</div></div>
+    <div class="m"><div class="m-v cy" id="cnt">0</div><div class="m-l">Predictions</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- FORM -->
+    <div class="card">
+      <div class="card-h">Session Input</div>
+      <div class="ff">
+        <div class="f">
+          <label>Packet Size</label>
+          <input type="number" id="f1" value="500" placeholder="64 - 1500">
+          <div class="hint">Size of network packet in bytes</div>
+        </div>
+        <div class="f">
+          <label>Protocol Type</label>
+          <select id="f2">
+            <option value="1">TCP - standard web traffic</option>
+            <option value="2">UDP - fast, no confirmation</option>
+            <option value="0">ICMP - ping / diagnostics</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>Login Attempts</label>
+          <input type="number" id="f3" value="3" placeholder="1 - 10">
+          <div class="hint">How many times the user tried to log in</div>
+        </div>
+        <div class="f">
+          <label>Session Duration</label>
+          <input type="number" step="0.1" id="f4" value="600" placeholder="seconds">
+          <div class="hint">How long the session lasted (seconds)</div>
+        </div>
+        <div class="f">
+          <label>Encryption</label>
+          <select id="f5">
+            <option value="0">AES - strong encryption</option>
+            <option value="1">DES - weak encryption</option>
+            <option value="2">None - no encryption</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>IP Reputation Score</label>
+          <input type="number" step="0.01" min="0" max="1" id="f6" value="0.3" placeholder="0.0 - 1.0">
+          <div class="hint">0.0 = trusted IP, 1.0 = known malicious</div>
+        </div>
+        <div class="f">
+          <label>Failed Logins</label>
+          <input type="number" id="f7" value="1" placeholder="0 - 10">
+          <div class="hint">Number of wrong password attempts</div>
+        </div>
+        <div class="f">
+          <label>Browser</label>
+          <select id="f8">
+            <option value="0">Chrome</option>
+            <option value="1">Edge</option>
+            <option value="2">Firefox</option>
+            <option value="3">Safari</option>
+            <option value="4">Unknown / Bot</option>
+          </select>
+        </div>
+        <div class="f w">
+          <label>Unusual Time Access</label>
+          <select id="f9">
+            <option value="0">No - normal working hours</option>
+            <option value="1">Yes - late night / weekend</option>
+          </select>
+        </div>
+        <button class="btn" onclick="predict()">Analyze Session</button>
+      </div>
+      <div class="res" id="res">
+        <div class="rt" id="rt"></div>
+        <div class="rs" id="rs"></div>
+      </div>
+    </div>
+
+    <!-- CHART + BARS -->
+    <div class="card">
+      <div class="card-h">Training Clusters</div>
+      <img class="chart-img" src="/chart" alt="K-Means clusters scatter plot">
+      <div class="cl-bars">
+        <div class="cl-row">
+          <div class="cl-label"><span>Cluster 0</span><span id="c0t">1,430</span></div>
+          <div class="cl-bar"><div class="cl-fill c0" id="c0b" style="width:15%"></div></div>
+        </div>
+        <div class="cl-row">
+          <div class="cl-label"><span>Cluster 1</span><span id="c1t">8,107</span></div>
+          <div class="cl-bar"><div class="cl-fill c1" id="c1b" style="width:85%"></div></div>
+        </div>
+        <div class="cl-total">Total: <span id="tot">9,537</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <div class="card-h">Prediction History</div>
+    <div class="tw">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Packet</th><th>Protocol</th><th>Logins</th><th>Failed</th><th>Encryption</th><th>IP</th><th>Result</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <div class="empty" id="emp">No predictions yet</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const P=['ICMP','TCP','UDP'],E=['AES','DES','None'];
+let hist=[],c0=1430,c1=8107;
+
+function updBar(){
+  const t=c0+c1;
+  document.getElementById('c0t').textContent=c0.toLocaleString();
+  document.getElementById('c1t').textContent=c1.toLocaleString();
+  document.getElementById('tot').textContent=t.toLocaleString();
+  document.getElementById('c0b').style.width=(c0/t*100)+'%';
+  document.getElementById('c1b').style.width=(c1/t*100)+'%';
+}
+
+async function predict(){
+  const d={
+    pkt:document.getElementById('f1').value,
+    proto:document.getElementById('f2').value,
+    logins:document.getElementById('f3').value,
+    duration:document.getElementById('f4').value,
+    enc:document.getElementById('f5').value,
+    ip:document.getElementById('f6').value,
+    fails:document.getElementById('f7').value,
+    browser:document.getElementById('f8').value,
+    unusual:document.getElementById('f9').value
+  };
+
+  const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json();
+  const cl=j.cluster;
+
+  cl===0?c0++:c1++;
+  updBar();
+
+  const box=document.getElementById('res');
+  box.className='res show '+(cl===0?'bad':'ok');
+  document.getElementById('rt').textContent=cl===0?'Suspicious Activity':'Normal Activity';
+  document.getElementById('rt').style.color=cl===0?'var(--red)':'var(--green)';
+  document.getElementById('rs').textContent='Cluster '+cl;
+
+  hist.unshift({pkt:d.pkt,proto:P[d.proto],log:d.logins,fail:d.fails,enc:E[d.enc],ip:d.ip,cl});
+  document.getElementById('cnt').textContent=hist.length;
+  document.getElementById('emp').style.display='none';
+
+  document.getElementById('tb').innerHTML=hist.map((h,i)=>
+    `<tr><td>${hist.length-i}</td><td>${h.pkt}</td><td>${h.proto}</td><td>${h.log}</td><td>${h.fail}</td><td>${h.enc}</td><td>${h.ip}</td><td><span class="${h.cl===0?'bbad':'bok'}">${h.cl===0?'Suspicious':'Normal'}</span></td></tr>`
+  ).join('');
+}
+</script>
+</body>
+</html>
