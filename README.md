@@ -1,74 +1,74 @@
-# 🛡️ Cybersecurity Intrusion Detection System
+# Cybersecurity Intrusion Detection System
 
 ![Clustering Result](clusters.png)
 
-## 📌 Описание проекта
-Этот проект представляет собой систему обнаружения кибернетических вторжений на базе метода *обучения без учителя* — **K-Means Clustering**. 
-Приложение анализирует параметры сетевой активности и распределяет сессии по кластерам, помогая выявить подозрительные или аномальные паттерны, характерные для кибератак.
+## Project Description
+This project is an intrusion detection system based on *unsupervised learning*, specifically **K-Means Clustering**. 
+The application analyzes network activity parameters and groups sessions into clusters, helping to identify suspicious or anomalous patterns characteristic of cyberattacks.
 
-Модель обучается на датасете, учитывая следующие параметры:
-- `network_packet_size` (Размер сетевого пакета)
-- `protocol_type` (Тип протокола: TCP, UDP, ICMP)
-- `session_duration` (Длительность сессии)
-- `ip_reputation_score` (Репутация IP)
-- `failed_logins` (Количество неудачных попыток входа)
-И многие другие признаки.
-
----
-
-## 🚀 Структура проекта
-- 🧠 `train_model.py` — Скрипт для подготовки данных, обучения модели и сохранения нужных артефактов (`kmeans_model.pkl`, `scaler.pkl`). Также генерирует график распределения кластеров.
-- 🧪 `test_model.py` — Консольный скрипт для ручного тестирования. Позволяет интерактивно вводить параметры сессии и моментально получать результаты кластеризации.
-- 🌐 `app.py` — Веб-приложение на Flask. Предоставляет GUI для удобного взаимодействия с моделью и REST API для интеграции.
-- 🖼 `templates/` — HTML-разметка интерфейса веб-приложения.
+The model is trained on a dataset using the following features:
+- `network_packet_size`
+- `protocol_type` (TCP, UDP, ICMP)
+- `session_duration`
+- `ip_reputation_score`
+- `failed_logins`
+And various other attributes.
 
 ---
 
-## 💻 Инструкция по запуску
+## Project Structure
+- `train_model.py` — Script for data preprocessing, model training, and exporting artifacts (`kmeans_model.pkl`, `scaler.pkl`). It also generates a clustering distribution plot.
+- `test_model.py` — A console script for manual testing. Allows interactive entry of session parameters and returns clustering results immediately.
+- `app.py` — A Flask web application providing a graphical user interface (GUI) and REST API for model integration.
+- `templates/` — HTML templates for the web application interface.
 
-### 1. Подготовка окружения
-Рекомендуется использовать виртуальное окружение:
+---
+
+## Instructions
+
+### 1. Environment Setup
+It is recommended to use a virtual environment:
 ```bash
 python3 -m venv venv
 
-# Активация для macOS/Linux:
+# Activation on macOS/Linux:
 source venv/bin/activate
-# Активация для Windows:
+# Activation on Windows:
 # venv\Scripts\activate
 ```
 
-### 2. Установка зависимостей
-Установите все необходимые библиотеки одной командой:
+### 2. Install Dependencies
+Install all required libraries with a single command:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Обучение модели (Опционально)
-Если вы хотите переобучить модель на новых данных (`cybersecurity_intrusion_data.csv`), выполните:
+### 3. Model Training (Optional)
+If you wish to retrain the model on new data (`cybersecurity_intrusion_data.csv`), run:
 ```bash
 python3 train_model.py
 ```
-> *После выполнения скрипта графики сохранятся в файл `clusters.png`, а сама модель и scaler — в `.pkl` файлы.*
+> *After execution, the plots will be saved to `clusters.png`, and the model and scaler to `.pkl` files.*
 
-### 4. Использование модели
+### 4. Running the Application
 
-**Вариант А: Запуск веб-интерфейса (Flask)**
+**Option A: Web Interface (Flask)**
 ```bash
 python3 app.py
 ```
-Откройте в браузере: [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+Open your browser at: [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
 
-**Вариант Б: Консольный режим**
+**Option B: Console Mode**
 ```bash
 python3 test_model.py
 ```
-*Следуйте инструкциям на экране для ввода данных и получения результата.*
+*Follow the on-screen instructions to enter data and receive the clustering result.*
 
 ---
 
-## 🛠 Стек технологий
+## Technology Stack
 - **Python 3**
-- **Scikit-Learn** — машинное обучение и предобработка данных
-- **Pandas & NumPy** — анализ и манипуляции с векторными данными
-- **Matplotlib** — визуализация результатов кластеризации
-- **Flask** — легковесный веб-фреймворк для API и UI
+- **Scikit-Learn** — Machine learning and data preprocessing
+- **Pandas & NumPy** — Data manipulation and analysis
+- **Matplotlib** — Data visualization
+- **Flask** — Lightweight web framework for API and UI
