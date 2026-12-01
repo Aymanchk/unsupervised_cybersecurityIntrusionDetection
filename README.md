@@ -1,10 +1,11 @@
-# Cybersecurity Intrusion Detection System
+# Network Session Clustering with K-Means
 
 ![Clustering Result](clusters.png)
 
 ## Project Description
-This project is an intrusion detection system based on *unsupervised learning*, specifically **K-Means Clustering**. 
-The application analyzes network activity parameters and groups sessions into clusters, helping to identify suspicious or anomalous patterns characteristic of cyberattacks.
+This learning project uses **K-Means**, an unsupervised learning algorithm, to group 9,537 network sessions into two clusters.
+
+**It does not detect attacks.** When the clusters were compared with the attack labels, they did not separate attacks from normal sessions (see [Results and Limitations](#results-and-limitations)).
 
 The model is trained on a dataset using the following features:
 - `network_packet_size`
@@ -12,7 +13,22 @@ The model is trained on a dataset using the following features:
 - `session_duration`
 - `ip_reputation_score`
 - `failed_logins`
-And various other attributes.
+And four other attributes. The `attack_detected` label is not used for training.
+
+## Results and Limitations
+
+The labels were used only after clustering, to check the result (`random_state=42`, `n_init=10`):
+
+| Cluster | Normal sessions | Attacks |
+|---|---|---|
+| 0 | 54.3% | 45.7% |
+| 1 | 55.5% | 44.5% |
+
+- Attacks make up 44.7% of the whole dataset, so both clusters are close to the overall share.
+- The adjusted Rand index is 0.0009. A value near 0 means the clusters match the labels no better than random grouping.
+- The silhouette score is about 0.20 (on a sample of 5,000 sessions), so the clusters are weakly separated.
+- The web page labels cluster 0 as "Suspicious Activity" and the other cluster as "Normal Activity". These results do not support those labels, so **do not use them for security decisions**.
+- This check was run separately and is not part of `train_model.py`.
 
 ---
 
